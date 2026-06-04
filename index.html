@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GBF Monitoring Gaps - 7th National Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F6F4EF; --surface:#fff; --navy:#162032; --amber:#C8860A;
+  --amber-bg:#FBF4E6; --text:#18182A; --muted:#606878;
+  --border:#DDD9CF; --border-light:#EDEAE3;
+  --c1:#BE3636; --c2:#C96918; --c3:#AA7A0E; --c4:#7038A0;
+  --c5:#0878A8; --c6:#2C7D50; --c7:#2050A8; --cw:#3D8050;
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{color:inherit}
+
+/* --- HEADER --- */
+.hdr{background:var(--navy);color:#fff;padding:30px 40px 26px;position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;top:0;right:0;width:400px;height:100%;background:linear-gradient(135deg,transparent 50%,rgba(200,134,10,.12));pointer-events:none}
+.hdr-eye{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:10px}
+.hdr-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;line-height:1.1;color:#fff;margin-bottom:6px}
+.hdr-sub{font-size:13px;color:rgba(255,255,255,.55);max-width:680px;line-height:1.6}
+.hdr-stats{display:flex;gap:32px;margin-top:20px;flex-wrap:wrap}
+.hdr-stat-val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:var(--amber)}
+.hdr-stat-lbl{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* --- MAIN --- */
+.main{max-width:1440px;margin:0 auto;padding:30px 40px 60px}
+
+/* --- KPI --- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--amber)}
+.kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.kpi-val{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;color:var(--text);line-height:1}
+.kpi-desc{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+
+/* --- SECTION --- */
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.sec-sub{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+
+/* --- FILTERS --- */
+.filter-panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin-bottom:22px}
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-row+.filter-row{margin-top:9px;padding-top:9px;border-top:1px solid var(--border-light)}
+.filter-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;min-width:70px;flex-shrink:0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);font-size:11.5px;font-weight:500;cursor:pointer;transition:all .13s;color:var(--text);user-select:none;font-family:'IBM Plex Sans',sans-serif}
+.chip:hover{border-color:var(--navy);background:#f2f0ea}
+.chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block}
+
+/* --- CHART --- */
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:22px}
+.chart-wrap{position:relative;height:900px}
+.chart-note{font-size:11px;color:var(--muted);margin-top:12px;font-style:italic}
+.chart-err{display:none;padding:20px;background:#FFF0F0;border:1px solid #ffcccc;border-radius:6px;color:#c00;font-size:13px;margin-top:10px}
+
+/* --- TABLE --- */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.table-hdr{padding:18px 24px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-end}
+.tbl-count{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:#F9F8F4;padding:9px 13px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap;border-bottom:1px solid var(--border);transition:background .1s}
+thead th:hover{background:#F0EDE6}
+thead th.sort-asc::after{content:' \2191'}
+thead th.sort-desc::after{content:' \2193'}
+tbody tr{border-bottom:1px solid #F6F4EF;cursor:pointer;transition:background .1s}
+tbody tr:hover{background:#FAFAF6}
+tbody tr.sel{background:var(--amber-bg) !important}
+tbody tr.no-hl td{color:var(--muted)}
+tbody td{padding:9px 13px;vertical-align:middle}
+.td-code{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;color:var(--navy);white-space:nowrap}
+.td-num{font-family:'IBM Plex Mono',monospace;font-size:12px;white-space:nowrap}
+.bar-row{display:flex;align-items:center;gap:7px}
+.bar-track{width:70px;height:5px;background:#ECEAE4;border-radius:3px;overflow:hidden;flex-shrink:0}
+.bar-fill{height:100%;border-radius:3px}
+.gap-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:4px;font-size:10.5px;font-weight:500;white-space:nowrap}
+.tag{font-size:11px;padding:2px 7px;border-radius:4px;background:#EEECEA;color:var(--muted);display:inline-block}
+
+/* --- MODAL --- */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:600px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.modal-top{padding:22px 26px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;border-radius:12px 12px 0 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;z-index:2}
+.m-code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:4px}
+.m-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;line-height:1.15}
+.m-target{font-size:12px;color:var(--muted);margin-top:4px}
+.m-close{background:none;border:none;cursor:pointer;font-size:18px;color:var(--muted);padding:4px;flex-shrink:0;line-height:1}
+.m-close:hover{color:var(--text)}
+.modal-body{padding:22px 26px}
+.m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.m-stat{background:var(--bg);border-radius:6px;padding:12px 13px}
+.m-stat-val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600}
+.m-stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:3px}
+.m-gap-wrap{margin-bottom:8px}
+.m-gap-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:6px;font-size:13px;font-weight:600}
+.m-gap-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
+.m-sec-wrap{font-size:11px;color:var(--muted);margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap}
+.m-sec-item{display:inline-flex;align-items:center;gap:5px}
+.m-sec-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.m-notes-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;margin-bottom:10px}
+.m-notes{list-style:none}
+.m-notes li{font-size:13px;line-height:1.65;padding:7px 0 7px 16px;border-bottom:1px solid var(--border-light);position:relative}
+.m-notes li::before{content:'\2014';position:absolute;left:0;color:var(--muted)}
+.m-notes li:last-child{border-bottom:none}
+
+@media(max-width:900px){
+  .main{padding:20px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .chart-wrap{height:1400px}
+  .hdr-title{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <p class="hdr-eye">IPBES Methodological Assessment on Monitoring Biodiversity - Working Document</p>
+  <h1 class="hdr-title">GBF Monitoring Gaps Dashboard</h1>
+  <p class="hdr-sub">Indicator reporting rates and gap analysis compiled from Parties' 7th National Reports to the CBD. Covers all Kunming-Montreal Global Biodiversity Framework goals and targets. Click any bar or table row for full details.</p>
+  <div class="hdr-stats">
+    <div><div class="hdr-stat-val">196</div><div class="hdr-stat-lbl">Total CBD Parties</div></div>
+    <div><div class="hdr-stat-val">129</div><div class="hdr-stat-lbl">7NRs Submitted</div></div>
+    <div><div class="hdr-stat-val">27</div><div class="hdr-stat-lbl">Headline Indicators</div></div>
+    <div><div class="hdr-stat-val">688</div><div class="hdr-stat-lbl">Unique National Indicators (49 Parties)</div></div>
+  </div>
+</header>
+
+<div class="main">
+  <div class="kpis" id="kpi-area"></div>
+
+  <div class="filter-panel">
+    <div class="filter-row">
+      <span class="filter-lbl">Gap Type</span>
+      <div id="gap-chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">Theme</span>
+      <div id="cluster-chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="sec-title">Headline Indicator Reporting Rates</div>
+    <p class="sec-sub">% of 129 submitting Parties that provided data for each headline indicator - bars coloured by primary gap type - click any bar for details</p>
+    <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+    <div class="chart-err" id="chart-err">Chart could not be loaded. Please check your internet connection and reload the page.</div>
+    <p class="chart-note">Bar colour indicates primary gap type. Hover for statistics. Click to open full detail panel. Use filters above to highlight subsets.</p>
+  </div>
+
+  <div class="table-card">
+    <div class="table-hdr">
+      <div>
+        <div class="sec-title">Indicator Detail Table</div>
+        <p class="sec-sub" style="margin-bottom:0">Click any row for full details - click column headers to sort - indicators without headline shown at bottom</p>
+      </div>
+      <span class="tbl-count" id="tbl-count"></span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th data-col="code">Code</th>
+          <th data-col="name">Indicator Name</th>
+          <th data-col="goal_target">GBF Element</th>
+          <th data-col="cluster">Theme</th>
+          <th data-col="reporting_pct" class="sort-desc">Reporting %</th>
+          <th data-col="no_data_pct">No Data %</th>
+          <th data-col="not_relevant_pct">Not Relevant %</th>
+          <th data-col="compatible">Compatible #</th>
+          <th data-col="temporal">Temporal (yrs)</th>
+          <th data-col="gap_primary">Primary Gap</th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-box">
+    <div class="modal-top">
+      <div>
+        <p class="m-code" id="m-code"></p>
+        <h2 class="m-title" id="m-title"></h2>
+        <p class="m-target" id="m-target"></p>
+      </div>
+      <button class="m-close" id="m-close-btn" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-stats" id="m-stats"></div>
+      <div class="m-gap-wrap" id="m-gap-wrap"></div>
+      <div class="m-sec-wrap" id="m-sec-wrap"></div>
+      <p class="m-notes-title">Qualitative Evidence from 7th National Reports</p>
+      <ul class="m-notes" id="m-notes"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ---- DATA ----
+
+  var GAP_TYPES = {
+    'GT-1': { label: 'No monitoring infrastructure',          short: 'No infrastructure',  color: '#BE3636' },
+    'GT-2': { label: 'Indicator methodological complexity',   short: 'Methodology',        color: '#C96918' },
+    'GT-3': { label: 'Data fragmentation across institutions',short: 'Fragmentation',      color: '#AA7A0E' },
+    'GT-4': { label: 'Capacity & expertise deficit',          short: 'Capacity deficit',   color: '#7038A0' },
+    'GT-5': { label: 'Baseline / temporal coverage absent',   short: 'Baseline absent',    color: '#0878A8' },
+    'GT-6': { label: 'National relevance mismatch',           short: 'Relevance mismatch', color: '#2C7D50' },
+    'GT-7': { label: 'Data access & interoperability',        short: 'Data access',        color: '#2050A8' },
+    'WELL': { label: 'Well reported (area coverage)',         short: 'Well reported',      color: '#3D8050' }
+  };
+
+  var INDICATORS = [
+    {id:'A1',    code:'A.1',  name:'Ecosystem Extent',                   goal_target:'Goal A',        cluster:'Ecosystems', reporting_pct:21,  no_data_pct:79,  not_relevant_pct:3,  compatible:null, temporal:4.5,  gap_primary:'GT-5', gap_secondary:['GT-1','GT-4'], notes:['Forest area (A.CY.1) used as proxy - the most-used complementary indicator across the entire framework (12 Parties)','Mean temporal coverage of 4.5 years - well short of the 2011-2020 reference period','100% of reporting Parties used national data','4th-lowest reporting rate of any Goal A headline indicator']},
+    {id:'A2',    code:'A.2',  name:'Ecosystem Condition',                goal_target:'Goal A',        cluster:'Ecosystems', reporting_pct:50,  no_data_pct:48,  not_relevant_pct:1,  compatible:null, temporal:5.7,  gap_primary:'GT-5', gap_secondary:['GT-3'],       notes:['Best-reported Goal A indicator (50%)','42 of 65 reporting Parties provided disaggregated data','100% of reporting Parties used national data','Baseline and trend data remain short at mean 5.7 years']},
+    {id:'A3',    code:'A.3',  name:'Species Abundance',                  goal_target:'Goal A',        cluster:'Ecosystems', reporting_pct:70,  no_data_pct:26,  not_relevant_pct:2,  compatible:14,   temporal:5.7,  gap_primary:'GT-5', gap_secondary:['GT-4'],       notes:['Highest reporting rate of any Goal A indicator (70%)','BUT: 63% of reporting Parties used pre-populated international data, not national data - the highest external-data reliance of any indicator','Only 14 Parties produced data compatible for global aggregation','19 of 90 reporting Parties provided disaggregated data']},
+    {id:'A4',    code:'A.4',  name:'Genetic Diversity',                  goal_target:'Goal A',        cluster:'Ecosystems', reporting_pct:13,  no_data_pct:83,  not_relevant_pct:2,  compatible:null, temporal:3.6,  gap_primary:'GT-1', gap_secondary:['GT-4'],       notes:['Shortest mean temporal coverage of any headline indicator: 3.6 years','Second-lowest reporting rate across the entire framework (13%)','Near-total absence of national genetic diversity monitoring programmes','Complete dependence on internationally-sourced data where reported']},
+    {id:'B1',    code:'B.1',  name:'Ecosystem Services Value',           goal_target:'Goal B',        cluster:'Ecosystems', reporting_pct:26,  no_data_pct:69,  not_relevant_pct:3,  compatible:7,    temporal:6.8,  gap_primary:'GT-2', gap_secondary:['GT-7'],       notes:['Only 7 Parties globally produced compatible data - 6 of these from WEOG','SEEA-EA framework widely adopted in principle, but still in testing or early implementation stages for most','Several Parties cannot compile the indicator due to absence of ground-truthed ecosystem maps - a prerequisite','Reporting biased toward forest, carbon, and fisheries services only','Many Parties submitted monetary service valuations (B.CT.3) instead of the required headline B.1']},
+    {id:'C1',    code:'C.1',  name:'Monetary ABS Benefits',              goal_target:'Goal C / T13',  cluster:'Governance', reporting_pct:11,  no_data_pct:73,  not_relevant_pct:16, compatible:14,   temporal:5.9,  gap_primary:'GT-6', gap_secondary:['GT-3'],       notes:['16% "not relevant" rate - inapplicability reflects ABS legislation not yet operationalised','Many Parties still finalising ABS agreements and legislation','Tracking monetary flows from ABS agreements into single indicator is technically very challenging','Need for harmonisation across secretariats (e.g. ITPGRFA) noted']},
+    {id:'C2',    code:'C.2',  name:'Non-monetary ABS Benefits',          goal_target:'Goal C / T13',  cluster:'Governance', reporting_pct:14,  no_data_pct:70,  not_relevant_pct:16, compatible:16,   temporal:5.1,  gap_primary:'GT-6', gap_secondary:['GT-3'],       notes:['16% "not relevant" rate - same structural inapplicability as C.1','Quantifying non-monetary benefits (capacity building, technology transfer) is fundamentally challenging','Several Parties still finalising ABS agreements','Mean temporal coverage of only 5.1 years']},
+    {id:'D1',    code:'D.1',  name:'Public Biodiversity Finance',        goal_target:'Goal D / T19',  cluster:'Finance',    reporting_pct:61,  no_data_pct:34,  not_relevant_pct:3,  compatible:22,   temporal:7.7,  gap_primary:'GT-3', gap_secondary:['GT-4'],       notes:['Highest reporting rate of any finance indicator (61%)','BUT: 42% of reporting Parties used pre-populated non-national data','No specific budget lines for biodiversity in many countries','BIOFIN methodology in early stages for many Parties - full implementation expected ~2026','Difficulty distinguishing biodiversity finance from other ESG expenditure']},
+    {id:'D2',    code:'D.2',  name:'Private Biodiversity Finance',       goal_target:'Goal D / T19',  cluster:'Finance',    reporting_pct:54,  no_data_pct:45,  not_relevant_pct:1,  compatible:66,   temporal:6.2,  gap_primary:'GT-3', gap_secondary:['GT-7'],       notes:['100% of reporting Parties used national data','66 Parties produced compatible data - highest of any D indicator','Challenge: tagging financial flows as biodiversity vs. other ESG topics']},
+    {id:'D3',    code:'D.3',  name:'Harmful Subsidies / Private Flows',  goal_target:'Goal D / T19',  cluster:'Finance',    reporting_pct:26,  no_data_pct:72,  not_relevant_pct:0,  compatible:30,   temporal:5.7,  gap_primary:'GT-3', gap_secondary:['GT-7'],       notes:['Consistently identified by Parties as the most challenging finance indicator','Corporate reporting not mandatory in most jurisdictions','0% "not relevant" rate: a universal obligation with a near-universal data gap','Tracking non-recorded and voluntary private contributions is structurally very difficult']},
+    {id:'T1_1',  code:'1.1',  name:'Area Under Spatial Plans',           goal_target:'Target 1',      cluster:'Ecosystems', reporting_pct:28,  no_data_pct:69,  not_relevant_pct:2,  compatible:null, temporal:5.6,  gap_primary:'GT-5', gap_secondary:['GT-3'],       notes:['Target 1 tied for highest number of linked unique national indicators (n=111) - national measurement exists but misaligned','Land tenure data dispersed across institutions prevents national aggregation','Mean temporal coverage of 5.6 years - below the 2011-2020 reference period']},
+    {id:'T2_1',  code:'2.1',  name:'Area Under Restoration',             goal_target:'Target 2',      cluster:'Ecosystems', reporting_pct:41,  no_data_pct:57,  not_relevant_pct:2,  compatible:52,   temporal:4.5,  gap_primary:'GT-5', gap_secondary:['GT-1'],       notes:['"Degraded areas" definition not sufficiently operationalised to identify what counts as restoration','Project-specific data reported rather than national totals; restoration on private lands largely untracked','52 Parties produced compatible data but many did not specify cumulative vs. point-in-time','No consistency across Parties in what activities count as restoration']},
+    {id:'T3_1',  code:'3.1',  name:'Protected Area & OECM Coverage',     goal_target:'Target 3',      cluster:'Ecosystems', reporting_pct:78,  no_data_pct:null,not_relevant_pct:0,  compatible:null, temporal:6.4,  gap_primary:'WELL', gap_secondary:[],             notes:['Best-reported indicator in the entire framework (78%)','Target 3 tied for highest linked national indicators (n=111)','Area is well-captured - but condition, connectivity, and management effectiveness are NOT measured','The monitoring gap for Target 3 is qualitative, not quantitative']},
+    {id:'T5_1',  code:'5.1',  name:'Sustainable Harvest Rates',          goal_target:'Target 5',      cluster:'Species',    reporting_pct:27,  no_data_pct:65,  not_relevant_pct:7,  compatible:23,   temporal:null, gap_primary:'GT-1', gap_secondary:['GT-4'],       notes:['Many Parties rely on regional fisheries bodies or international organisations rather than national systems','Indicator focused on commercially important stocks only','Lack of reliable national fisheries monitoring is explicitly noted','7% "not relevant" rate mainly for landlocked countries']},
+    {id:'T6_1',  code:'6.1',  name:'IAS Rate of Establishment',          goal_target:'Target 6',      cluster:'Species',    reporting_pct:21,  no_data_pct:78,  not_relevant_pct:0,  compatible:14,   temporal:21.6, gap_primary:'GT-2', gap_secondary:['GT-5'],       notes:['Most Parties submit counts of established IAS, not a rate of new establishments','Mean temporal coverage of 21.6 years (longest of any indicator) yet only 14 Parties converted records to a compatible rate','Parties focused on building baselines, not yet tracking trends','GRIIS valued as a data source but acknowledged as incomplete']},
+    {id:'T7_1',  code:'7.1',  name:'Nutrient Pollution',                 goal_target:'Target 7',      cluster:'Threats',    reporting_pct:10,  no_data_pct:70,  not_relevant_pct:19, compatible:2,    temporal:8.5,  gap_primary:'GT-2', gap_secondary:['GT-1'],       notes:['Only 2 Parties globally produced compatible data - one of the most severe gaps in the framework','Highest "not relevant" rate among all target-level indicators (19%)','Chlorophyll-a widely used as proxy instead of the required N/P loading model calculation','Model complexity for nutrient loading is prohibitive for most countries','Insufficient methodological guidance explicitly noted by multiple Parties']},
+    {id:'T7_2',  code:'7.2',  name:'Pesticide & Other Pollution',        goal_target:'Target 7',      cluster:'Threats',    reporting_pct:14,  no_data_pct:85,  not_relevant_pct:1,  compatible:5,    temporal:9.4,  gap_primary:'GT-2', gap_secondary:['GT-1'],       notes:['Highest "no data" rate of any headline indicator (85%)','Only 5 Parties produced globally compatible data','Pesticide use per cropland area used as proxy instead of total applied toxicity','Insufficient methodological guidance explicitly noted','Several Parties reported components (e.g. N loading only) but not the composite indicator']},
+    {id:'T9_1',  code:'9.1',  name:'Sustainable Wild Species Use',       goal_target:'Target 9',      cluster:'Species',    reporting_pct:10,  no_data_pct:87,  not_relevant_pct:3,  compatible:null, temporal:null, gap_primary:'GT-2', gap_secondary:['GT-6'],       notes:['Methodology explicitly noted by Parties as not yet finalised - harmonised reporting is currently impossible','Definition of sustainable use is contested and affects what data need to be collected','Heterogeneous benefits from wild species across different economic sectors cannot be easily combined']},
+    {id:'T9_2',  code:'9.2',  name:'Traditional Livelihoods',            goal_target:'Target 9',      cluster:'Governance', reporting_pct:19,  no_data_pct:68,  not_relevant_pct:13, compatible:21,   temporal:null, gap_primary:'GT-2', gap_secondary:['GT-6'],       notes:['13% "not relevant" rate - genuine inapplicability in some national contexts','Identifying traditional occupations is difficult; global definitions not always applicable','Indicator still under development - comparability of currently submitted data is uncertain']},
+    {id:'T10_1', code:'10.1', name:'Sustainable Agri. / Forestry / Fisheries', goal_target:'Target 10', cluster:'Threats', reporting_pct:31,  no_data_pct:67,  not_relevant_pct:1,  compatible:34,   temporal:6.1,  gap_primary:'GT-3', gap_secondary:['GT-2'],       notes:['Target 10 has 2nd highest number of linked unique national indicators (n=104) - national data is siloed','Difficulty classifying practices as productive AND sustainable simultaneously','Cross-agency integration needed across agriculture, forestry, and fisheries ministries']},
+    {id:'T10_2', code:'10.2', name:'Area Under Sustainable Management',  goal_target:'Target 10',     cluster:'Threats',    reporting_pct:50,  no_data_pct:45,  not_relevant_pct:4,  compatible:46,   temporal:10.1, gap_primary:'GT-3', gap_secondary:['GT-2'],       notes:['Longest mean temporal coverage of any target-level indicator: 10.1 years','46 Parties produced compatible data - solid foundation for aggregation','Time series often incomplete for specific sub-indicators','Multiple Parties submitted values without specifying which sub-indicator']},
+    {id:'T12_1', code:'12.1', name:'Urban Green & Blue Space Access',    goal_target:'Target 12',     cluster:'Ecosystems', reporting_pct:26,  no_data_pct:71,  not_relevant_pct:2,  compatible:27,   temporal:5.8,  gap_primary:'GT-4', gap_secondary:['GT-2'],       notes:['SDG 11.7.1 methodology insufficient to distinguish biodiversity-relevant from other green/blue spaces','Municipal-level capacity constraints lead to infrequently updated spatial data','Quantifying accessibility consistently cited as a major challenge','National representativeness of major-city data is unclear']},
+    {id:'T15_1', code:'15.1', name:'Private Sector Biodiversity Reporting', goal_target:'Target 15', cluster:'Finance',    reporting_pct:19,  no_data_pct:75,  not_relevant_pct:4,  compatible:19,   temporal:4.1,  gap_primary:'GT-7', gap_secondary:['GT-3'],       notes:['No national frameworks for private sector biodiversity reporting exist in most countries','Risk of overcount: companies claim ESG reporting that does not relate to biodiversity','Multiple incompatible company reporting frameworks make national aggregation impossible','Voluntary nature of private sector reporting is the fundamental structural barrier']},
+    {id:'T18_1', code:'18.1', name:'Total Subsidies for Biodiversity',   goal_target:'Target 18',     cluster:'Finance',    reporting_pct:31,  no_data_pct:67,  not_relevant_pct:2,  compatible:33,   temporal:6.9,  gap_primary:'GT-3', gap_secondary:['GT-2'],       notes:['Subsidy data fragmented across different departments and ministries','Incomplete sector coverage is widely reported','Many Parties relying on BIOFIN methodology in early implementation stages','32.5% of reporting Parties used pre-populated data rather than national data']},
+    {id:'T18_2', code:'18.2', name:'Harmful Subsidies Eliminated',       goal_target:'Target 18',     cluster:'Finance',    reporting_pct:19,  no_data_pct:74,  not_relevant_pct:5,  compatible:22,   temporal:4.0,  gap_primary:'GT-3', gap_secondary:['GT-2'],       notes:['Definition of harmful subsidies with respect to biodiversity is contested across Parties','Different national subsidy classification systems produce incomparable values','Short mean temporal coverage: 4.0 years - among the lowest']},
+    {id:'T21_1', code:'21.1', name:'Biodiversity Information Access',    goal_target:'Target 21',     cluster:'Governance', reporting_pct:21,  no_data_pct:78,  not_relevant_pct:2,  compatible:14,   temporal:7.5,  gap_primary:'GT-3', gap_secondary:['GT-7'],       notes:['Biodiversity information fragmented across ministries and organisations - integration is the core problem','Despite not reporting, many Parties note significant national biodiversity data exists','IUCN, GBIF, and OBIS cited as essential complements - revealing structural dependence on international infrastructure','Monitoring systems described as in early development requiring investment','Indicator metadata described as confusing and unhelpful by several Parties']},
+    {id:'T22_1', code:'22.1', name:'IPLC Land & Territory Governance',   goal_target:'Target 22',     cluster:'Governance', reporting_pct:7,   no_data_pct:64,  not_relevant_pct:28, compatible:1,    temporal:5.1,  gap_primary:'GT-6', gap_secondary:['GT-1'],       notes:['Lowest reporting rate in the entire framework (7%)','Highest "not relevant" rate in the entire framework (28%)','Only 1 Party globally produced data compatible for aggregation','Legal definition of traditional territories has no basis in many national legal systems','Land tenure and land use data are not organised in ways that can answer this indicator']}
+  ];
+
+  var NO_HEADLINE = [
+    {id:'T4',  code:'-', name:'Species Conservation',              goal_target:'Target 4',  cluster:'Species',    no_headline:true, gap_primary:'GT-1', gap_secondary:['GT-4'], notes:['No headline indicator defined','Component 4.CT.1 (Red List index) used by 7 Parties only','Complete dependence on IUCN international data - no national equivalent exists for most Parties']},
+    {id:'T8',  code:'-', name:'Climate-Biodiversity Interactions', goal_target:'Target 8',  cluster:'Threats',    no_headline:true, gap_primary:'GT-1', gap_secondary:[],       notes:['No headline indicator widely reported','GHG inventories from LULUCF (8.CY.2) used as proxy by 5 Parties only','Dedicated monitoring of biodiversity-climate interactions is nascent nationally']},
+    {id:'T11', code:'-', name:'Ecosystem Services Mainstreaming',  goal_target:'Target 11', cluster:'Ecosystems', no_headline:true, gap_primary:'GT-2', gap_secondary:['GT-7'], notes:['No standalone headline indicator - reported via Goal B.1 (SEEA ecosystem accounts)','Air quality component 11.CT.1 most-used: 8 Parties; freshwater stress 11.CT.3: 7 Parties','Only 7 Parties globally produced compatible B.1 data']},
+    {id:'T14', code:'-', name:'Business & Finance Mainstreaming',  goal_target:'Target 14', cluster:'Finance',    no_headline:true, gap_primary:'GT-1', gap_secondary:[],       notes:['No headline indicator defined','Component 14.CT.1 reported by only 2 Parties','No national monitoring frameworks for private sector biodiversity mainstreaming currently exist']},
+    {id:'T16', code:'-', name:'Sustainable Consumption',           goal_target:'Target 16', cluster:'Finance',    no_headline:true, gap_primary:'GT-2', gap_secondary:['GT-7'], notes:['No headline indicator defined','Ecological footprint (16.CT.3) is the most-used component indicator across the entire framework (10 Parties)','Methodological complexity of consumption footprint and inaccessibility of supply chain data are key barriers']},
+    {id:'T17', code:'-', name:'NBSAPs',                            goal_target:'Target 17', cluster:'Governance', no_headline:true, gap_primary:null,   gap_secondary:[],       notes:['Binary indicator (existence of NBSAP) widely reported - most Parties have one','No quantitative monitoring of NBSAP implementation progress is captured']},
+    {id:'T20', code:'-', name:'Capacity Building & Technology',    goal_target:'Target 20', cluster:'Governance', no_headline:true, gap_primary:'GT-4', gap_secondary:[],       notes:['No headline indicator defined','Component 20.CT.1 reported by 3 Parties only','This target IS about building monitoring capacity - its own monitoring absence is structurally self-referential']},
+    {id:'T23', code:'-', name:'Gender Equity in Biodiversity',     goal_target:'Target 23', cluster:'Governance', no_headline:true, gap_primary:null,   gap_secondary:[],       notes:['Binary indicator (legal/policy frameworks) reported by most Parties','Quantitative outcome tracking of participation rates and decision-making power is absent']}
+  ];
+
+  // ---- STATE ----
+
+  var S = { gapF: null, cluF: null, sortCol: 'reporting_pct', sortDir: -1, sel: null };
+
+  // ---- HELPERS ----
+
+  function gc(k) { return (k && GAP_TYPES[k]) ? GAP_TYPES[k].color : '#AAAAAA'; }
+  function gs(k) { return (k && GAP_TYPES[k]) ? GAP_TYPES[k].short : '-'; }
+  function fmt(v) { return (v === null || v === undefined) ? '-' : v + '%'; }
+  function fmtVal(v, suf) { return (v === null || v === undefined) ? '-' : v + (suf || ''); }
+
+  // ---- KPIs ----
+
+  function renderKPIs() {
+    var srt = INDICATORS.slice().sort(function(a,b){ return b.reporting_pct - a.reporting_pct; });
+    var best = srt[0], worst = srt[srt.length - 1];
+    var avg = Math.round(INDICATORS.reduce(function(s,i){ return s + i.reporting_pct; }, 0) / INDICATORS.length);
+    var u20 = INDICATORS.filter(function(i){ return i.reporting_pct < 20; }).length;
+    var kpis = [
+      {l:'Highest Reporting Rate', v: best.reporting_pct + '%',  d: best.code + ' - ' + best.name},
+      {l:'Lowest Reporting Rate',  v: worst.reporting_pct + '%', d: worst.code + ' - ' + worst.name},
+      {l:'Mean Reporting Rate',    v: avg + '%',                  d: 'Across all 27 headline indicators'},
+      {l:'Indicators Below 20%',   v: u20,                        d: 'of 27 headline indicators - global aggregation not possible'}
+    ];
+    document.getElementById('kpi-area').innerHTML = kpis.map(function(k) {
+      return '<div class="kpi"><p class="kpi-lbl">' + k.l + '</p><p class="kpi-val">' + k.v + '</p><p class="kpi-desc">' + k.d + '</p></div>';
+    }).join('');
+  }
+
+  // ---- CHIPS ----
+
+  function renderChips() {
+    var gc2 = document.getElementById('gap-chips');
+    var cc  = document.getElementById('cluster-chips');
+    var clusters = ['Ecosystems','Species','Threats','Finance','Governance'];
+
+    var gHTML = '<button class="chip' + (!S.gapF ? ' active' : '') + '" data-gap="">All</button>';
+    Object.keys(GAP_TYPES).forEach(function(k) {
+      var g = GAP_TYPES[k];
+      gHTML += '<button class="chip' + (S.gapF === k ? ' active' : '') + '" data-gap="' + k + '">'
+             + '<span class="chip-dot" style="background:' + g.color + '"></span>' + g.short + '</button>';
+    });
+    gc2.innerHTML = gHTML;
+
+    var cHTML = '<button class="chip' + (!S.cluF ? ' active' : '') + '" data-clu="">All</button>';
+    clusters.forEach(function(c) {
+      cHTML += '<button class="chip' + (S.cluF === c ? ' active' : '') + '" data-clu="' + c + '">' + c + '</button>';
+    });
+    cc.innerHTML = cHTML;
+  }
+
+  // ---- CHART ----
+
+  var CHART_DATA = INDICATORS.slice().sort(function(a,b){ return a.reporting_pct - b.reporting_pct; });
+  var chart = null;
+
+  function initChart() {
+    if (typeof Chart === 'undefined') {
+      document.getElementById('chart-err').style.display = 'block';
+      return;
+    }
+    var ctx = document.getElementById('mainChart').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: CHART_DATA.map(function(i){ return i.code; }),
+        datasets: [{
+          data: CHART_DATA.map(function(i){ return i.reporting_pct; }),
+          backgroundColor: CHART_DATA.map(function(i){ return gc(i.gap_primary); }),
+          borderRadius: 3,
+          borderWidth: 0,
+          barPercentage: 0.7
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            max: 100,
+            grid: { color: '#EBE8E1' },
+            ticks: {
+              callback: function(v){ return v + '%'; },
+              color: '#888',
+              font: { size: 11 }
+            },
+            title: {
+              display: true,
+              text: '% of submitting Parties (n = 129) reporting',
+              color: '#888',
+              font: { size: 12 }
+            }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: '#2A2A3A', font: { size: 11 } }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#1A2234',
+            padding: 12,
+            callbacks: {
+              title: function(items) {
+                var i = CHART_DATA[items[0].dataIndex];
+                return i.code + '  -  ' + i.name;
+              },
+              label: function(item) {
+                var i = CHART_DATA[item.dataIndex];
+                return [
+                  '  Reporting rate    : ' + i.reporting_pct + '%',
+                  '  No data           : ' + fmt(i.no_data_pct),
+                  '  Not relevant      : ' + fmt(i.not_relevant_pct),
+                  '  Compatible data   : ' + (i.compatible !== null ? i.compatible + ' Parties' : '-'),
+                  '  Temporal coverage : ' + (i.temporal !== null ? i.temporal + ' yrs mean' : '-'),
+                  '  Primary gap       : ' + gs(i.gap_primary)
+                ];
+              }
+            }
+          }
+        },
+        onClick: function(e, elements) {
+          if (elements && elements.length > 0) {
+            showModal(CHART_DATA[elements[0].index]);
+          }
+        },
+        onHover: function(e, elements) {
+          if (e && e.native && e.native.target) {
+            e.native.target.style.cursor = (elements && elements.length > 0) ? 'pointer' : 'default';
+          }
+        }
+      }
+    });
+  }
+
+  function hiliteChart() {
+    if (!chart) return;
+    chart.data.datasets[0].backgroundColor = CHART_DATA.map(function(i) {
+      var ok = (!S.gapF || i.gap_primary === S.gapF) && (!S.cluF || i.cluster === S.cluF);
+      var col = gc(i.gap_primary);
+      return ok ? col : col + '30';
+    });
+    chart.update('none');
+  }
+
+  // ---- TABLE ----
+
+  function renderTable() {
+    var all = INDICATORS.concat(NO_HEADLINE);
+    var filt = all.filter(function(i) {
+      if (S.gapF && i.gap_primary !== S.gapF) return false;
+      if (S.cluF && i.cluster !== S.cluF) return false;
+      return true;
+    });
+    var hl  = filt.filter(function(i){ return !i.no_headline; });
+    var nhl = filt.filter(function(i){ return i.no_headline; });
+
+    hl.sort(function(a, b) {
+      var av = (a[S.sortCol] !== null && a[S.sortCol] !== undefined) ? a[S.sortCol] : -Infinity;
+      var bv = (b[S.sortCol] !== null && b[S.sortCol] !== undefined) ? b[S.sortCol] : -Infinity;
+      if (typeof av === 'string') return S.sortDir * av.localeCompare(bv);
+      return S.sortDir * (av - bv);
+    });
+
+    var rows = hl.concat(nhl).map(function(i) {
+      var nh  = i.no_headline;
+      var sel = S.sel === i.id ? ' sel' : '';
+      var c   = gc(i.gap_primary);
+      var src = nh ? 'nh' : 'hl';
+      var bar = (i.reporting_pct !== null && i.reporting_pct !== undefined)
+        ? '<div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:' + i.reporting_pct + '%;background:' + c + '"></div></div><span class="td-num" style="color:' + c + '">' + i.reporting_pct + '%</span></div>'
+        : '<span style="color:#bbb;font-size:11px">-</span>';
+      var badge = i.gap_primary
+        ? '<span class="gap-badge" style="background:' + c + '20;color:' + c + '"><span style="width:6px;height:6px;border-radius:50%;background:' + c + ';display:inline-block;margin-right:3px"></span>' + gs(i.gap_primary) + '</span>'
+        : '<span style="color:#aaa;font-size:11px">' + (nh ? 'No headline' : 'Well reported') + '</span>';
+      var nrCol = (i.not_relevant_pct >= 10) ? '#BE3636' : 'var(--muted)';
+      return '<tr class="' + (nh ? 'no-hl' : '') + sel + '" data-id="' + i.id + '" data-src="' + src + '">'
+        + '<td class="td-code">' + i.code + '</td>'
+        + '<td>' + i.name + (nh ? ' <span style="font-size:10px;color:#bbb">(no headline)</span>' : '') + '</td>'
+        + '<td><span style="font-size:11.5px;color:var(--muted)">' + i.goal_target + '</span></td>'
+        + '<td><span class="tag">' + i.cluster + '</span></td>'
+        + '<td>' + bar + '</td>'
+        + '<td class="td-num" style="color:var(--muted)">' + fmt(i.no_data_pct) + '</td>'
+        + '<td class="td-num" style="color:' + nrCol + '">' + fmt(i.not_relevant_pct) + '</td>'
+        + '<td class="td-num" style="color:var(--muted)">' + fmtVal(i.compatible) + '</td>'
+        + '<td class="td-num" style="color:var(--muted)">' + (i.temporal !== null && i.temporal !== undefined ? i.temporal + ' yrs' : '-') + '</td>'
+        + '<td>' + badge + '</td>'
+        + '</tr>';
+    }).join('');
+
+    document.getElementById('tbl-body').innerHTML = rows || '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted)">No indicators match current filter.</td></tr>';
+    document.getElementById('tbl-count').textContent = 'Showing ' + filt.length + ' of ' + (INDICATORS.length + NO_HEADLINE.length) + ' entries';
+
+    // Update sort indicators
+    document.querySelectorAll('thead th[data-col]').forEach(function(th) {
+      th.classList.remove('sort-asc','sort-desc');
+      if (th.getAttribute('data-col') === S.sortCol) {
+        th.classList.add(S.sortDir === -1 ? 'sort-desc' : 'sort-asc');
+      }
+    });
+  }
+
+  // ---- MODAL ----
+
+  function showModal(ind) {
+    if (!ind) return;
+    S.sel = ind.id;
+    renderTable();
+
+    document.getElementById('m-code').textContent   = ind.code !== '-' ? 'Indicator ' + ind.code : 'No headline indicator';
+    document.getElementById('m-title').textContent  = ind.name;
+    document.getElementById('m-target').textContent = ind.goal_target + '  -  ' + ind.cluster;
+
+    var stats = [
+      {v: fmt(ind.reporting_pct),     l: 'Reporting rate'},
+      {v: fmt(ind.no_data_pct),       l: '"No data" rate'},
+      {v: fmt(ind.not_relevant_pct),  l: '"Not relevant" rate'},
+      {v: fmtVal(ind.compatible),     l: 'Parties with compatible data'},
+      {v: ind.temporal !== null && ind.temporal !== undefined ? ind.temporal + ' yrs' : '-', l: 'Mean temporal coverage'},
+      {v: ind.compatible !== null && ind.compatible !== undefined ? ind.compatible + '/129' : (ind.no_headline ? 'None' : '-'), l: 'Global aggregation'}
+    ];
+    document.getElementById('m-stats').innerHTML = stats.map(function(s) {
+      return '<div class="m-stat"><div class="m-stat-val">' + s.v + '</div><div class="m-stat-lbl">' + s.l + '</div></div>';
+    }).join('');
+
+    var gapWrap = document.getElementById('m-gap-wrap');
+    var gt = ind.gap_primary ? GAP_TYPES[ind.gap_primary] : null;
+    if (gt) {
+      gapWrap.innerHTML = '<span class="m-gap-badge" style="background:' + gt.color + '20;color:' + gt.color + '">'
+        + '<span class="m-gap-dot" style="background:' + gt.color + '"></span>' + gt.label + '</span>';
+    } else {
+      gapWrap.innerHTML = '';
+    }
+
+    var secWrap = document.getElementById('m-sec-wrap');
+    if (ind.gap_secondary && ind.gap_secondary.length > 0) {
+      secWrap.innerHTML = ind.gap_secondary.map(function(g) {
+        var sg = GAP_TYPES[g];
+        return sg ? '<span class="m-sec-item"><span class="m-sec-dot" style="background:' + sg.color + '"></span>' + sg.short + ' <span style="color:#bbb">(secondary)</span></span>' : '';
+      }).join('');
+    } else {
+      secWrap.innerHTML = '';
+    }
+
+    document.getElementById('m-notes').innerHTML = (ind.notes || []).map(function(n) {
+      return '<li>' + n + '</li>';
+    }).join('');
+
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    S.sel = null;
+    renderTable();
+  }
+
+  // ---- EVENT WIRING ----
+
+  document.addEventListener('DOMContentLoaded', function() {
+
+    // Render static parts first
+    renderKPIs();
+    renderChips();
+    renderTable();
+
+    // Load Chart.js dynamically to avoid blocking errors
+    var chartScript = document.createElement('script');
+    chartScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+    chartScript.onload = function() {
+      try { initChart(); }
+      catch(e) {
+        document.getElementById('chart-err').style.display = 'block';
+        document.getElementById('chart-err').textContent = 'Chart rendering error: ' + e.message;
+      }
+    };
+    chartScript.onerror = function() {
+      document.getElementById('chart-err').style.display = 'block';
+    };
+    document.head.appendChild(chartScript);
+
+    // Filter chip clicks - gap type
+    document.getElementById('gap-chips').addEventListener('click', function(e) {
+      var btn = e.target.closest('[data-gap]');
+      if (!btn) return;
+      S.gapF = btn.getAttribute('data-gap') || null;
+      renderChips();
+      hiliteChart();
+      renderTable();
+    });
+
+    // Filter chip clicks - cluster
+    document.getElementById('cluster-chips').addEventListener('click', function(e) {
+      var btn = e.target.closest('[data-clu]');
+      if (!btn) return;
+      S.cluF = btn.getAttribute('data-clu') || null;
+      renderChips();
+      hiliteChart();
+      renderTable();
+    });
+
+    // Table row clicks via event delegation
+    document.getElementById('tbl-body').addEventListener('click', function(e) {
+      var row = e.target.closest('tr[data-id]');
+      if (!row) return;
+      var id  = row.getAttribute('data-id');
+      var src = row.getAttribute('data-src');
+      var arr = src === 'nh' ? NO_HEADLINE : INDICATORS;
+      var ind = null;
+      for (var j = 0; j < arr.length; j++) {
+        if (arr[j].id === id) { ind = arr[j]; break; }
+      }
+      if (ind) showModal(ind);
+    });
+
+    // Table header sort clicks
+    document.querySelectorAll('thead th[data-col]').forEach(function(th) {
+      th.addEventListener('click', function() {
+        var col = this.getAttribute('data-col');
+        if (S.sortCol === col) {
+          S.sortDir *= -1;
+        } else {
+          S.sortCol = col;
+          S.sortDir = -1;
+        }
+        renderTable();
+      });
+    });
+
+    // Modal close button
+    document.getElementById('m-close-btn').addEventListener('click', closeModal);
+
+    // Modal backdrop click
+    document.getElementById('modal-overlay').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+  });
+
+})();
+</script>
+</body>
+</html>
